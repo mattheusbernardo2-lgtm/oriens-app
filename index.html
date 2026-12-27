@@ -493,6 +493,10 @@
     #login.typing { padding-top:14px; }
     #login.typing #loginO { width:124px; height:151px; }
     #login.typing #loginName { margin-top:4px; font-size:26px; }
+    #loginNew { display:none; width:100%; flex-direction:column; align-items:center; text-align:center; }
+    #login.novasenha #loginNew { display:flex; }
+    #login.novasenha #loginName, #login.novasenha #loginHello, #login.novasenha #loginPhrase, #login.novasenha #loginForgot, #login.novasenha #loginGo, #loginCard.off { display:none; }
+    #login.novasenha.typing #loginNewText { display:none; }
     #login.typing #loginHello, #login.typing #loginPhrase { display:none; }
     #login.typing .login-card { margin-top:14px; }
     @media (max-height:700px) { #login { padding-top:36px; } #loginO { width:180px; height:220px; } }
@@ -552,15 +556,20 @@
         <div id="splashName" class="font-serif-brand"><b style="animation-delay:0.80s">O</b><b style="animation-delay:0.89s">R</b><b style="animation-delay:0.98s">I</b><b style="animation-delay:1.07s">E</b><b style="animation-delay:1.16s">N</b><b style="animation-delay:1.25s">S</b></div>
       </div>
 
-      <form id="login" class="hide" autocomplete="off" onsubmit="enterApp(event)" aria-label="Entrada">
+      <form id="login" class="hide" novalidate onsubmit="enterApp(event)" aria-label="Entrada">
         <div class="login-arcs"><i style="width:760px;height:760px;left:-470px;top:-190px"></i><i style="width:900px;height:900px;left:40px;top:330px"></i></div>
         <div id="loginO"><img id="loginOff" alt=""><img id="loginOn" alt=""><img id="loginVeins" alt=""><img id="loginLys" alt=""><span id="loginFlash"></span></div>
         <div id="loginRest" style="position:relative;width:100%;display:flex;flex-direction:column;align-items:center">
         <div id="loginName" class="font-serif-brand">ORIENS</div>
         <p id="loginHello" style="margin-top:14px;font-size:21px;font-weight:600"></p>
         <p id="loginPhrase" class="font-serif-brand" style="margin:2px 0 20px;font-size:17px;font-style:italic;color:#6E685F"></p>
-        <div class="login-card"><label class="login-row"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg><input id="loginMail" type="email" placeholder="Seu e-mail" aria-label="Seu e-mail" autocapitalize="none" autocomplete="off" oninput="lightLogin()" onfocus="typingLogin()"></label><div class="login-row"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg><input id="loginPass" type="password" placeholder="Sua senha" aria-label="Sua senha" autocomplete="new-password" oninput="lightLogin()" onfocus="typingLogin()"><button type="button" aria-label="Mostrar senha" onclick="const p=document.getElementById('loginPass');p.type=p.type==='password'?'text':'password'" style="padding:8px 0 8px 8px"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-        <p style="align-self:flex-end;margin:10px 4px 0;font-size:13px;color:#6E685F">Esqueceu a senha? Peça ao Matheus</p>
+        <div class="login-card" id="loginCard"><label class="login-row"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg><input id="loginMail" autocomplete="username" type="email" placeholder="Seu e-mail" aria-label="Seu e-mail" autocapitalize="none" autocomplete="off" oninput="lightLogin()" onfocus="typingLogin()"></label><div class="login-row"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg><input id="loginPass" autocomplete="current-password" type="password" placeholder="Sua senha" aria-label="Sua senha" autocomplete="new-password" oninput="lightLogin()" onfocus="typingLogin()"><button type="button" aria-label="Mostrar senha" onclick="const p=document.getElementById('loginPass');p.type=p.type==='password'?'text':'password'" style="padding:8px 0 8px 8px"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <p id="loginForgot" style="align-self:flex-end;margin:10px 4px 0;font-size:13px;color:#6E685F">Esqueceu a senha? Peça ao Matheus</p>
+        <div id="loginNew"><p style="margin-top:14px;font-size:25px;font-weight:700">Crie sua senha</p>
+          <p id="loginNewText" style="margin:8px 0 22px;font-size:15px;color:#6E685F;line-height:1.45"><span id="loginNewHi"></span> É só desta vez.<br>Escolha uma senha que só você saiba.</p>
+          <div class="login-card"><label class="login-row"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg><input id="loginPass1" type="password" autocomplete="new-password" placeholder="Nova senha" onfocus="typingLogin()"></label><label class="login-row"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg><input id="loginPass2" type="password" autocomplete="new-password" placeholder="Repita a senha" onfocus="typingLogin()"></label></div>
+          <p style="align-self:flex-start;margin:12px 4px 0;font-size:13px;color:#6E685F">Pelo menos 8 letras ou números</p>
+          <button id="loginSave" type="submit" style="position:relative;width:100%;margin-top:18px;padding:15px;border-radius:999px;font-weight:600;color:#fff;background:linear-gradient(115deg,#886626,#A67C2E 28%,#C4A875 47%,#A67C2E 64%,#8b6827)">Salvar e entrar</button></div>
         <button id="loginGo" type="submit">Entrar</button>
         <p id="loginNote" style="margin-top:14px;font-size:12px;color:#8d867b;text-align:center">Versão de teste: invente uma senha, não use a sua.</p>
         </div>
@@ -936,7 +945,7 @@
         <p class="font-serif-brand text-[15px] font-semibold tracking-[0.26em]">ORIENS</p>
         <label class="flex items-center gap-3 mt-3 mb-3 cursor-pointer"><span id="drawerPhoto" class="avatar"></span><span><span id="drawerName" class="block text-[22px] font-bold"></span><span class="block text-[12px] font-semibold" style="color:var(--accent)">Trocar foto</span></span><input type="file" accept="image/*" class="sr-only" onchange="setProfilePhoto(this)"></label>
         <div id="drawerItems"></div>
-                <button class="drawer-item" onclick="closeAllSheets();showLogin()">Sair</button>
+                <button class="drawer-item" onclick="closeAllSheets();sair()">Sair</button>
         <div class="mt-auto pt-5">
           <a id="urgent" style="display:none"></a>
           <p class="text-[12px] font-semibold mb-3" style="color:var(--text-secondary)">Minha cor · <span id="colorName"></span></p>
@@ -1231,8 +1240,8 @@
     function showLogin() {
       const s=document.getElementById('login'), d=new Date(), h=d.getHours();
       document.getElementById('splash').classList.add('hide');
-      s.reset(); loginBusy=false; document.getElementById('loginPass').type='password';
-      document.getElementById('loginNote').textContent='Versão de teste: invente uma senha, não use a sua.'; s.className='';
+      s.reset(); loginBusy=false; primeiro=null; document.getElementById('loginCard').classList.remove('off'); document.getElementById('loginPass').type='password';
+      document.getElementById('loginNote').textContent=SUPA?'':'Versão de teste: invente uma senha, não use a sua.'; s.className='';
       for (const id of ['loginO','loginLys','loginFlash','loginRest']) document.getElementById(id).removeAttribute('style');
       document.getElementById('loginRest').style.cssText='position:relative;width:100%;display:flex;flex-direction:column;align-items:center';
       s.style.background=''; document.querySelector('.login-arcs').style.opacity='';
@@ -1241,7 +1250,7 @@
       document.getElementById('loginPhrase').textContent=LOGIN_PHRASES[d.getDate()%LOGIN_PHRASES.length];
     }
     // a Lys chega, pousa, o O sobe e o app aparece (cerca de 1,3 s)
-    function landLys(done) {
+    function landLys(done, t0=0) {
       const s=document.getElementById('login'), o=document.getElementById('loginO'), ly=document.getElementById('loginLys'), fl=document.getElementById('loginFlash');
       const rest=document.getElementById('loginRest'), arcs=document.querySelector('.login-arcs');
       const a=o.getBoundingClientRect(), b=document.querySelector('#stickyHeader .font-serif-brand').getBoundingClientRect();
@@ -1251,7 +1260,7 @@
       const end=()=>{ if (!finished) { finished=true; done(); } };
       const frame=now=>{
         if (finished) return;
-        start=start??now; const t=(now-start)/1000;
+        start=start??now-t0*1000; const t=(now-start)/1000;
         const f=seg(t,.05,.65), e=out(f), x=((1-e)*(1-e)*150+2*(1-e)*e*75)*u0, y=((1-e)*(1-e)*-210+2*(1-e)*e*-20)*u0;
         const flap=f<1?1-.55*Math.abs(Math.sin(f*Math.PI*4))*(1-f*.5):1;
         ly.style.opacity=Math.min(1,f*5);
@@ -1265,19 +1274,99 @@
       };
       requestAnimationFrame(frame); setTimeout(end,2200);
     }
-    function enterApp(e) {
-      e.preventDefault();
-      if (loginBusy) return;
-      const pass=document.getElementById('loginPass').value, note=document.getElementById('loginNote');
-      const k=loginWho();
-      if (!k || !pass) { note.textContent=!k?'No teste, use o e-mail de alguém da equipe.':'Falta a senha (pode inventar).'; return; }
+    const SUPA = {url:'https://qbexfnfemzkbcipvdmgf.supabase.co', key:'sb_publishable__R1juzPOQJnFCZJ3iFUDHg_rkHvFAQI'};
+    const SESSAO = 'oriens-sessao';
+    let primeiro = null; // primeiro acesso, esperando a senha nova
+    const lerSessao = () => { try { return JSON.parse(localStorage.getItem(SESSAO)); } catch(e) { return null; } };
+    const gravarSessao = x => { try { x ? localStorage.setItem(SESSAO, JSON.stringify(x)) : localStorage.removeItem(SESSAO); } catch(e) {} };
+    async function supa(path, { method='GET', body, token }={}) {
+      const c = new AbortController(), t = setTimeout(()=>c.abort(), 15000);
+      try {
+        const r = await fetch(SUPA.url + path, { method, signal:c.signal,
+          headers: { apikey:SUPA.key, 'Content-Type':'application/json', ...(token?{ Authorization:'Bearer '+token }:{}) },
+          body: body ? JSON.stringify(body) : undefined });
+        const d = await r.json().catch(()=>null);
+        if (!r.ok) throw Object.assign(new Error('supa'), { status:r.status, code:d && (d.error_code || d.code || d.error) });
+        return d;
+      } finally { clearTimeout(t); }
+    }
+    const guardar = (d, pessoa) => gravarSessao({ access:d.access_token, refresh:d.refresh_token, pessoa });
+    function abrirApp(k, t0) {
       loginBusy=true; document.activeElement.blur();
       const s=document.getElementById('login');
       pickPerson(k); save(); lightLogin(); loginProgress(1);
       s.classList.remove('typing'); s.scrollTop=0;
       const hide=()=>s.classList.add('hide');
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { hide(); return; }
-      requestAnimationFrame(()=>landLys(hide));
+      requestAnimationFrame(()=>landLys(hide, t0));
+    }
+    async function enterApp(e) {
+      e.preventDefault();
+      if (loginBusy) return;
+      if (primeiro) return salvarSenha();
+      const mail=document.getElementById('loginMail').value.trim().toLowerCase();
+      const pass=document.getElementById('loginPass').value, note=document.getElementById('loginNote');
+      if (!SUPA) {
+        const k=loginWho();
+        if (!k || !pass) { note.textContent=!k?'No teste, use o e-mail de alguém da equipe.':'Falta a senha (pode inventar).'; return; }
+        return abrirApp(k);
+      }
+      if (!mail || !pass) { note.textContent = !mail ? 'Falta o e-mail.' : 'Falta a senha.'; return; }
+      const go=document.getElementById('loginGo');
+      loginBusy=true; go.textContent='Entrando…'; note.textContent='';
+      try {
+        const d = await supa('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:mail, password:pass } });
+        const q = await supa('/rest/v1/equipe?select=pessoa&email=eq.'+encodeURIComponent(mail), { token:d.access_token });
+        const k = q && q[0] && q[0].pessoa;
+        if (!k || !PEOPLE[k]) { note.textContent='Este e-mail não é da equipe.'; loginBusy=false; return; }
+        loginBusy=false;
+        if (d.user?.user_metadata?.senha_criada) { guardar(d, k); return abrirApp(k); }
+        primeiro = { d, k };
+        const c=PEOPLE[k].colors[state.themes[k]].accent;
+        document.getElementById('loginOn').src=LOGIN_ART.on[c]; document.getElementById('loginLys').src=LOGIN_ART.lys[c];
+        document.getElementById('loginVeins').src=LOGIN_ART.vn.m; loginProgress(1);
+        document.getElementById('loginLys').style.opacity=1;
+        document.getElementById('loginNewHi').textContent='Olá, '+PEOPLE[k].label+'.';
+        document.activeElement.blur(); const s=document.getElementById('login'); s.classList.remove('typing'); s.classList.add('novasenha'); s.scrollTop=0;
+        document.getElementById('loginCard').classList.add('off');
+      } catch(err) {
+        loginBusy=false;
+        note.textContent = err.status===400 ? 'E-mail ou senha não conferem.' : err.status===429 ? 'Muitas tentativas. Espere um minuto.' : 'Sem conexão. Tente de novo.';
+      } finally { go.textContent='Entrar'; }
+    }
+    async function salvarSenha() {
+      const a=document.getElementById('loginPass1').value, b=document.getElementById('loginPass2').value;
+      const note=document.getElementById('loginNote'), btn=document.getElementById('loginSave');
+      if (a.length<8) { note.textContent='A senha precisa de pelo menos 8 letras ou números.'; return; }
+      if (a!==b) { note.textContent='As duas senhas estão diferentes.'; return; }
+      loginBusy=true; btn.textContent='Salvando…'; note.textContent='';
+      try {
+        const { d, k } = primeiro;
+        await supa('/auth/v1/user', { method:'PUT', token:d.access_token, body:{ password:a, data:{ senha_criada:true } } });
+        guardar(d, k); primeiro=null; note.textContent=''; abrirApp(k, .65);
+      } catch(err) {
+        loginBusy=false;
+        note.textContent = err.code==='same_password' ? 'Escolha uma senha diferente da provisória.'
+          : err.code==='weak_password' ? 'Senha muito fácil. Misture letras e números.'
+          : err.status ? 'Não deu para salvar. Feche o app e entre de novo.' : 'Sem conexão. Tente de novo.';
+      } finally { btn.textContent='Salvar e entrar'; }
+    }
+    // quem ja entrou continua conectado
+    async function manterConectado() {
+      const x = SUPA && lerSessao();
+      if (!x || !PEOPLE[x.pessoa]) return showLogin();
+      document.getElementById('splash').classList.add('hide');
+      document.getElementById('login').className='hide';
+      pickPerson(x.pessoa);
+      try {
+        const d = await supa('/auth/v1/token?grant_type=refresh_token', { method:'POST', body:{ refresh_token:x.refresh } });
+        if (lerSessao()) guardar(d, x.pessoa);
+      } catch(err) { if (err.status===400 || err.status===401 || err.status===403) { gravarSessao(null); showLogin(); } }
+    }
+    function sair() {
+      const x = SUPA && lerSessao();
+      if (x) supa('/auth/v1/logout?scope=local', { method:'POST', token:x.access }).catch(()=>{});
+      gravarSessao(null); showLogin();
     }
 
     // ---------- Frases ----------
@@ -2758,7 +2847,7 @@
     // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
       ensureCodes(); applyTheme(); renderPerson(); nextPhrase();
-      renderAll(); showLogin();
+      renderAll(); manterConectado();
     });
   </script>
 </body>
