@@ -2155,11 +2155,11 @@
     const plusDays = n => { const d=today(); d.setDate(d.getDate()+n); return iso(d); };
     const plusWork = n => { const d=today(); while (n>0) { d.setDate(d.getDate()+1); if (d.getDay()%6) n--; } return iso(d); };
     const me = () => state.person;
-    const boss = () => state.person === 'matheus';
+    const boss = () => ['matheus','muriel'].includes(state.person);
     const who = k => PEOPLE[k]?.label || k;
 
     const BOXES = { essence:'Essence', perfumaria:'Perfumaria', saboaria:'Saboaria' };
-    const SEE = { matheus:['essence','perfumaria','saboaria'], patrick:['essence','perfumaria'], muriel:['essence'], mae:['essence','saboaria'] };
+    const SEE = { matheus:['essence','perfumaria','saboaria'], patrick:['essence','perfumaria'], muriel:['essence','perfumaria','saboaria'], mae:['essence','saboaria'] };
     const TYPES = ['Matéria-prima','Embalagem','Etiquetas','Outros'];
     const SIZES = ['Sacola P','Sacola M','Sacola G','Sacola GG','Caixa P','Caixa M','Caixa G'];
     const MIN = 50;
@@ -2170,7 +2170,7 @@
 
     PEOPLE.matheus.menu = ['caixa','biblioteca','receitas','estoque','meu2027'];
     PEOPLE.patrick.menu = ['caixa','biblioteca','receitas','estoque'];
-    PEOPLE.muriel.menu = ['caixa','biblioteca'];
+    PEOPLE.muriel.menu = [...PEOPLE.matheus.menu];
     PEOPLE.mae.menu = ['caixa','receitas','biblioteca'];
 
     Object.assign(state, {
@@ -2364,7 +2364,7 @@
         const maker = o.to===me() || boss(), asker = o.by===me() || boss();
         let status = ['Esperando resposta','Sendo feito','Pronto para entregar','Entregue, falta receber','Concluído'][o.st] || 'Recusado', btn = '';
         if (o.st===0) {
-          if (o.to===me() || (boss() && o.by===me() && o.to===me())) btn = !o.paid && !boss() ? muted('Sem a entrada de 50%, só Matheus libera.') : `<button class="main-btn" onclick="stepOrder(${o.id})">Aceitar pedido</button><button class="soft-btn mt-2" style="width:100%" onclick="refuseOrder(${o.id})">Não consigo fazer</button>`;
+          if (o.to===me() || (boss() && o.by===me() && o.to===me())) btn = !o.paid && !boss() ? muted('Sem a entrada de 50%, só Matheus ou Muriel liberam.') : `<button class="main-btn" onclick="stepOrder(${o.id})">Aceitar pedido</button><button class="soft-btn mt-2" style="width:100%" onclick="refuseOrder(${o.id})">Não consigo fazer</button>`;
           else if (asker) btn = waLink('Avisar quem vai fazer', msgMaker(o), '');
         }
         if (o.st===1 && maker) btn = `<button class="main-btn" onclick="stepOrder(${o.id})">Marcar como pronto</button>`;
@@ -2671,7 +2671,7 @@
       const list=Object.entries(fails).sort((a,b)=>b[1].length-a[1].length);
       const times=state.notes.filter(n=>n.min);
       const sales=keys.map(k=>`${who(k)} ${state.ledger.filter(l=>l.type==='Venda'&&l.by===k).length}`).join(' · ');
-      return card(`<h3 class="text-[16px] font-semibold">Meu balanço</h3>${muted('Só você vê. Meses anteriores são exemplo.')}
+      return card(`<h3 class="text-[16px] font-semibold">Meu balanço</h3>${muted('Só Matheus e Muriel veem. Meses anteriores são exemplo.')}
         <p class="text-[14px] mt-3"><b>Equipe:</b> ${team.map((n,i)=>`${months[i]} ${n}%`).join(' · ')}<br><b>Melhor mês:</b> ${months[team.indexOf(Math.max(...team))]}</p>${rows}
         <p class="text-[14px] font-semibold mt-4">Onde está falhando</p>${list.length?list.map(([w,p])=>muted(`${esc(w)}: ${p.length}x (${[...new Set(p)].join(', ')})`)).join(''):muted('Nada anotado neste mês.')}
         ${list.length?`<p class="text-[14px] mt-2"><b>Melhorar primeiro:</b> ${esc(list[0][0]).toLowerCase()}</p>`:''}
@@ -2846,7 +2846,7 @@
       const p=state.products.find(x=>x.id===id); if (!p || !boss()) return;
       const c=costOf(p), i=ideal(p);
       const [t,k] = !c ? ['Sem receita ainda',''] : p.price<c ? ['Abaixo do custo','alert'] : p.price<i ? ['Abaixo do preço ideal','alert'] : ['Preço bom','success'];
-      byId('productDetailContent').insertAdjacentHTML('afterbegin', `<div class="mb-3">${k?pill(t,k):muted(t)}${c?muted(`Só você vê: custo ${R$(c)} · ideal ${R$(i)} (exemplo)`):''}</div>`);
+      byId('productDetailContent').insertAdjacentHTML('afterbegin', `<div class="mb-3">${k?pill(t,k):muted(t)}${c?muted(`Só Matheus e Muriel veem: custo ${R$(c)} · ideal ${R$(i)} (exemplo)`):''}</div>`);
     };
 
     // ---------- Calcular receita ----------
