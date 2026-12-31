@@ -665,6 +665,8 @@
             </button>
           </div>
 
+          <button id="homeCalc" type="button" onclick="openCalc()" class="metal ios-card ios-card-press w-full py-3.5 px-4 rounded-2xl text-[16px] font-semibold" style="background: var(--accent); color: var(--accent-text);">Calcular receita</button>
+
           <!-- Ações Rápidas (Pills) -->
           <div>
             <h2 class="text-[13px] font-semibold uppercase tracking-wider mb-2.5 px-1" style="color: var(--text-secondary);">Ações Rápidas</h2>
@@ -2495,7 +2497,9 @@
     // ---------- Receitas ----------
     let folder = 'Velas';
     function renderReceitas() {
-      byId('view-receitas').innerHTML = head('Receitas','+ Nova','recipeForm()') +
+      const tabs = `<div class="grid grid-cols-2 gap-2">${[['calc','Calcular'],['texto','Receitas escritas']].map(([k,t])=>`<button class="soft-btn" aria-pressed="${calcTab===k}" style="${calcTab===k?'background:var(--accent);color:var(--accent-text)':''}" onclick="calcTab='${k}';calc.type=null;renderReceitas()">${t}</button>`).join('')}</div>`;
+      if (calcTab==='calc') { byId('view-receitas').innerHTML = (calc.type ? '' : head('Receitas') + tabs) + calcHtml(); calcResult(); return; }
+      byId('view-receitas').innerHTML = head('Receitas','+ Nova','recipeForm()') + tabs +
         `<input class="field" placeholder="Procurar receita" value="${esc(query)}" oninput="query=this.value;recipeList()">` +
         `<div class="flex gap-2 overflow-x-auto">${state.folders.map(f=>`<button class="soft-btn shrink-0" style="width:auto;padding-left:16px;padding-right:16px;${f===folder?'background:var(--accent);color:var(--accent-text)':''}" onclick="folder='${esc(f)}';renderReceitas()">${esc(f)}</button>`).join('')}</div><div id="recipeList" class="space-y-4"></div>`;
       recipeList();
@@ -2794,6 +2798,7 @@
     const baseRenderAll = renderAll;
     renderAll = function () {
       baseRenderAll(); renderCaixa(); renderBiblioteca(); renderReceitas(); renderMeu(); renderTasks();
+      byId('homeCalc').style.display = PEOPLE[state.person].menu.includes('receitas') ? 'block' : 'none';
       const due = state.plans.filter(p=>!p.done && p.due<=plusDays(7));
       const r = byId('monthReminder');
       r.style.display = boss() && due.length ? 'block' : 'none';
@@ -2801,7 +2806,7 @@
       save();
     };
     const basePick = pickPerson;
-    pickPerson = function (k) { query=''; person=''; basePick(k); renderAll(); };
+    pickPerson = function (k) { query=''; person=''; calc={type:null}; basePick(k); renderAll(); };
     const baseClose = closeAllSheets;
     closeAllSheets = function () { baseClose(); byId('formSheet').classList.remove('open'); };
     notices = function () {
@@ -2843,6 +2848,128 @@
       const [t,k] = !c ? ['Sem receita ainda',''] : p.price<c ? ['Abaixo do custo','alert'] : p.price<i ? ['Abaixo do preço ideal','alert'] : ['Preço bom','success'];
       byId('productDetailContent').insertAdjacentHTML('afterbegin', `<div class="mb-3">${k?pill(t,k):muted(t)}${c?muted(`Só você vê: custo ${R$(c)} · ideal ${R$(i)} (exemplo)`):''}</div>`);
     };
+
+    // ---------- Calcular receita ----------
+    const ESSENCES = ["Adorable DW", "Alecrim Le Lis 1x1000", "Alecrim LELIS BLANC", "Alfazema VN", "Algodão VN", "Ariel soluções 1x1000", "Baby Power", "Bamboo IFR", "Baunilha VN", "Biofragane Freecoo", "Biofragane Imperio Tenue", "Biofragane Vanilla", "Biogfragane Karite", "Biogragane Bamboo", "Blue Explosion", "Brownie Quentinho OMS", "Canela", "Canoa IFR", "Capuccino Italiano", "Carro Novo BRILL", "Casa Limpa", "Cascas e Folhas RTB", "Cereja e Avelã AIR", "Cherry Blosson VN Flor de Cerejeira", "Chocolate Rich", "Chá Branco Bulhões", "Chá Branco Koala 1x1000", "Chá Verde 1x1000", "Citronela DOG", "Confort Colágeno", "Cravo", "Côco", "Daslu 1x1000", "Denver 1x1000", "Desolim", "Downy Blue 1x1000", "Dubai CP", "Erva Doce", "Eucalipto", "Fantasia SH CNC", "Fig Fleurs Colorless Flor de Figo", "Flor de Laranjeira", "Floral", "Green Apple Maça Verde", "Herbal", "Jasmim", "Karite IFR", "Lavanda Antik 1x1000", "Lavanda Francesa VN", "Lavander Dream IFR", "Lemongrass infusion 1x1000", "Ligth in Blue 1x1000", "Lima e Capim Limao", "Limão Siciliano", "Long Beach", "Madeira Especiada", "Mandarim", "Maracujá Azedo Vn", "Matrix CNC", "Melancia Watermelon", "Misterio di Amore CNC ED", "Morango e Champagne", "Morango Silvestre", "Mother and Baby", "M´martan 1x1000", "Nilla Antik 1x1000", "OMO branqueador 1x1000", "OMO Multi Ação 1x1000", "Omo Multi Ms", "Palm Beach", "Patchouli", "Pimenta Rosa Vn", "Pinho", "Pitanga FAV", "Red Fruits Plus", "Sparkle Verbena 1x1000", "Talquinho 1x1000", "Top Flor", "Trussardi", "Vanilla Black", "Vanilla Cream 1x1000", "Vanilla Milk", "Vento Osklen 1x1000", "Verbena Plus CNC"];
+    const CALC = {
+      mix:  { t:'Misturar essências', d:'Juntar uma essência com outra', qty:'Quanto quer fazer no total', unit:'g',  q:'50' },
+      dif:  { t:'Difusor de varetas', d:'Base do difusor e essência',     qty:'Quanto quer fazer no total', unit:'mL', q:'',  base:'Base do difusor', r:[3,1] },
+      vela: { t:'Vela',               d:'Cera e essência',                qty:'Peso total da peça',         unit:'g',  q:'150', base:'Cera' },
+      sab:  { t:'Sabonete ELISÉA',    d:'Massa e essência',               qty:'Peso total da peça',         unit:'g',  q:'',  base:'Massa' }
+    };
+    let calcTab = 'calc', calc = { type:null };
+    state.calcs = [];
+    KEEP.push('calcs');
+    try { const d=JSON.parse(localStorage.getItem(KEY)); if (d?.calcs) state.calcs=d.calcs; } catch(e) {}
+
+    function calcNew(type) {
+      const c = CALC[type];
+      return { type, a:'', b:'', r: type==='mix' ? [1,1] : [...(c.r||[1,1])], other:false, mode:'pc', pc:'', g:'', q:c.q, unit:c.unit };
+    }
+    function openCalc() { calcTab='calc'; calc={type:null}; navigateTo('receitas'); }
+    function calcStart(type) { calc=calcNew(type); renderReceitas(); byId('mainScroll').scrollTo({top:0}); }
+    function calcBack() { calc={type:null}; renderReceitas(); }
+    function calcOpenSaved(id) { const x=state.calcs.find(c=>c.id===id); if (!x) return; calc=JSON.parse(JSON.stringify(x.data)); renderReceitas(); byId('mainScroll').scrollTo({top:0}); }
+    function calcDelete(id) { if (!confirm('Apagar esta receita salva?')) return; state.calcs=state.calcs.filter(c=>c.id!==id); save(); renderReceitas(); }
+
+    const mixes = () => state.calcs.filter(c=>c.data.type==='mix');
+    const calcOpts = (sel, withMix) => `<option value="">Escolha</option>` +
+      (withMix && mixes().length ? `<optgroup label="Misturas salvas">${mixes().map(m=>`<option value="mix:${m.id}" ${sel==='mix:'+m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>` : '') +
+      `<optgroup label="Essências">${ESSENCES.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`;
+    const calcStep = (n, title, body) => card(`<p class="text-[14px] font-semibold mb-2">${n}. ${title}</p>${body}`);
+    const calcChoice = (on, label, js) => `<button class="soft-btn" style="flex:1;${on?'background:var(--accent);color:var(--accent-text)':''}" aria-pressed="${on}" onclick="${js}">${label}</button>`;
+    const calcInput = (id, value, label, key) => `<input id="${id}" class="field" inputmode="decimal" placeholder="0" aria-label="${label}" value="${esc(value)}" oninput="${key}=this.value;calcResult()">`;
+
+    function calcHtml() {
+      if (!calc.type) {
+        return sub('O que você vai fazer?') + Object.entries(CALC).map(([k,c])=>`<button class="ios-card ios-card-press p-4 w-full text-left flex items-center justify-between gap-3" onclick="calcStart('${k}')"><span><span class="block text-[17px] font-semibold">${c.t}</span><span class="block text-[13px]" style="color:var(--text-secondary)">${c.d}</span></span><span style="color:var(--accent);font-size:22px">›</span></button>`).join('') +
+          sub('Receitas salvas') + (state.calcs.length ? state.calcs.slice().reverse().map(x=>`<div class="ios-card p-4 flex items-center gap-3"><button class="flex-1 text-left" onclick="calcOpenSaved('${x.id}')"><span class="block text-[16px] font-semibold">${esc(x.name)}</span><span class="block text-[13px]" style="color:var(--text-secondary)">${CALC[x.data.type].t}</span></button><button class="soft-btn" style="padding-left:14px;padding-right:14px" aria-label="Apagar ${esc(x.name)}" onclick="calcDelete('${x.id}')">Apagar</button></div>`).join('') : card(muted('Nenhuma ainda. Faça uma conta e toque em Salvar.')));
+      }
+      const c = CALC[calc.type];
+      const step1 = calc.type==='mix'
+        ? `<label class="block text-[13px] mb-1">Primeira essência</label><select class="field mb-2" onchange="calc.a=this.value;renderReceitas()">${calcOpts(calc.a)}</select><label class="block text-[13px] mb-1">Segunda essência</label><select class="field" onchange="calc.b=this.value;renderReceitas()">${calcOpts(calc.b)}</select>`
+        : `<select class="field" aria-label="Essência ou mistura" onchange="calc.b=this.value;renderReceitas()">${calcOpts(calc.b,true)}</select>`;
+      let step2, title2;
+      if (calc.type==='mix' || calc.type==='dif') {
+        title2 = 'Proporção';
+        const now = calc.r.join(':');
+        step2 = `<div class="flex gap-2">${['1:1','2:1','3:1'].map(p=>calcChoice(!calc.other && now===p, p, `calc.other=false;calc.r=[${p.replace(':',',')}];renderReceitas()`)).join('')}${calcChoice(calc.other||!['1:1','2:1','3:1'].includes(now), 'Outra', 'calc.other=true;renderReceitas()')}</div>` +
+          (calc.other||!['1:1','2:1','3:1'].includes(now) ? `<div class="flex gap-2 mt-2 items-center">${calcInput('calcR0',calc.r[0],'Partes do primeiro','calc.r[0]')}<b>:</b>${calcInput('calcR1',calc.r[1],'Partes do segundo','calc.r[1]')}</div>` : '') +
+          `<p id="calcWords" class="text-[13px] mt-2" style="color:var(--text-secondary)"></p>`;
+      } else {
+        title2 = 'Quanto de essência';
+        step2 = `<div class="flex gap-2 mb-2">${calcChoice(calc.mode==='pc','Em porcentagem',"calc.mode='pc';renderReceitas()")}${calcChoice(calc.mode==='g','Em gramas',"calc.mode='g';renderReceitas()")}</div>` +
+          (calc.mode==='pc' ? calcInput('calcPc',calc.pc,'Porcentagem de essência','calc.pc') + `<p class="text-[13px] mt-2" style="color:var(--text-secondary)">% do peso total da peça</p>` : calcInput('calcG',calc.g,'Gramas de essência','calc.g'));
+      }
+      const units = calc.type==='mix'||calc.type==='dif' ? ['g','mL'].map(u=>`<button class="soft-btn shrink-0" style="width:52px;${calc.unit===u?'background:var(--accent);color:var(--accent-text)':''}" aria-pressed="${calc.unit===u}" onclick="calc.unit='${u}';renderReceitas()">${u}</button>`).join('') : '';
+      return `<div class="flex items-center justify-between gap-3"><h2 class="text-[24px] font-bold">${c.t}</h2><button class="soft-btn" style="width:auto;padding-left:16px;padding-right:16px" onclick="calcBack()">‹ Voltar</button></div>` +
+        calcStep(1, calc.type==='mix'?'Essências':'Essência ou mistura', step1) +
+        calcStep(2, title2, step2) +
+        calcStep(3, `${c.qty} (${calc.unit})`, `<div class="flex gap-2">${calcInput('calcQ',calc.q,c.qty,'calc.q')}${units}</div>`) +
+        `<div class="ios-card p-4" style="border:2px solid var(--accent)" aria-live="polite"><p class="text-[13px] font-semibold uppercase tracking-wider mb-1" style="color:var(--text-secondary)">Separe</p><div id="calcOut"></div></div>` +
+        `<button id="calcSave" class="main-btn" onclick="calcSaveForm()">Salvar receita</button>`;
+    }
+
+    // linhas da receita: [nome, quantidade, é detalhe de uma mistura]
+    function calcRows() {
+      const q = num(calc.q), c = CALC[calc.type];
+      if (!(q>0)) return { error:'Preencha a quantidade.' };
+      const mixOf = v => v.startsWith('mix:') ? state.calcs.find(m=>'mix:'+m.id===v) : null;
+      const nameOf = v => mixOf(v)?.name || (v.startsWith('mix:') ? '' : v);
+      const nb = nameOf(calc.b);
+      if (calc.type==='mix') {
+        const [x,y] = calc.r.map(num);
+        if (!calc.a || !nb) return { error:'Escolha as duas essências.' };
+        if (calc.a===nb) return { error:'Escolha duas essências diferentes.' };
+        if (!(x>0 && y>0)) return { error:'Preencha a proporção.' };
+        return { rows:[[calc.a, q*x/(x+y)], [nb, q*y/(x+y)]] };
+      }
+      if (!nb) return { error:'Escolha a essência.' };
+      let ess;
+      if (calc.type==='dif') {
+        const [x,y] = calc.r.map(num);
+        if (!(x>0 && y>0)) return { error:'Preencha a proporção.' };
+        ess = q*y/(x+y);
+      } else if (calc.mode==='pc') {
+        const p = num(calc.pc);
+        if (!(p>0 && p<100)) return { error:'Preencha a porcentagem.' };
+        ess = q*p/100;
+      } else {
+        ess = num(calc.g);
+        if (!(ess>0 && ess<q)) return { error:'As gramas de essência precisam ser menores que o peso da peça.' };
+      }
+      const rows = [[c.base, q-ess], [mixOf(calc.b) ? 'Essência (mistura)' : nb, ess]];
+      const m = mixOf(calc.b);
+      if (m) { const [x,y]=m.data.r.map(num); rows.push([m.data.a, ess*x/(x+y), true], [m.data.b, ess*y/(x+y), true]); }
+      return { rows, pct: ess/q*100 };
+    }
+    const calcNum = n => n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+    function calcResult() {
+      const out = byId('calcOut'); if (!out) return;
+      const words = byId('calcWords');
+      if (words) {
+        const label = v => v.startsWith('mix:') ? (state.calcs.find(m=>'mix:'+m.id===v)?.name || 'essência') : v;
+        const first = calc.type==='dif' ? 'base do difusor' : (calc.a || 'primeira essência');
+        const second = label(calc.b) || (calc.type==='dif' ? 'essência' : 'segunda essência');
+        words.textContent = `${calc.r[0]||'?'} de ${first} para ${calc.r[1]||'?'} de ${second}`;
+      }
+      const res = calcRows();
+      byId('calcSave').style.display = res.error ? 'none' : 'block';
+      if (res.error) { out.innerHTML = muted(res.error); return; }
+      out.innerHTML = res.rows.map(([n,v,detail])=>`<div class="flex justify-between items-baseline gap-3 py-1 ${detail?'pl-4':''}" ${detail?'style="color:var(--text-secondary)"':''}><span class="${detail?'text-[13px]':'text-[15px]'}">${esc(n)}</span><span class="${detail?'text-[15px]':'text-[24px]'} font-bold tabular-nums whitespace-nowrap">${calcNum(v)} ${calc.unit}</span></div>`).join('') +
+        (calc.type==='vela' && res.pct>12 ? `<p class="text-[13px] font-semibold mt-2" style="color:var(--alert-text)">Atenção: ${calcNum(res.pct)}% de essência, acima de 12%.</p>` : '');
+    }
+    function calcSaveForm() {
+      if (calcRows().error) return;
+      const nameOf = v => v.startsWith('mix:') ? (state.calcs.find(m=>'mix:'+m.id===v)?.name || '') : v;
+      const suggestion = calc.type==='mix' ? `${calc.a} + ${calc.b} ${calc.r.join(':')}` : `${CALC[calc.type].t} · ${nameOf(calc.b)}`;
+      openForm('Salvar receita', [{k:'name',label:'Nome',v:suggestion}], 'Salvar', v => {
+        if (!v.name) return 'Dê um nome à receita.';
+        state.calcs.push({ id:'c'+Date.now(), name:v.name, data:JSON.parse(JSON.stringify(calc)) });
+        if (!save()) { state.calcs.pop(); return 'Sem espaço no celular.'; }
+        calc={type:null}; showToast('Receita salva');
+      });
+    }
 
     // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
